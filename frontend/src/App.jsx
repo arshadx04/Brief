@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import {
-  ArrowRight, ArrowUpRight, Check, CheckCheck, CheckCircle2, ChevronDown,
+  ArrowRight, ArrowUpRight, Check, CheckCheck, CheckCircle2, ChevronDown, Download,
   CircleHelp, ClipboardCheck, Copy, FileCheck2, FileText, Flag, Layers3,
   ListChecks, LoaderCircle, MessageCircleQuestion, PencilLine, Plus,
   ScanSearch, ShieldCheck, Sparkles, WandSparkles, X
@@ -67,6 +67,18 @@ function App() {
     } catch {
       setError("Clipboard access is unavailable in this browser.");
     }
+  }
+
+  function downloadText(value, filename) {
+    const file = new Blob([value], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
   }
 
   function updateBrief(field, value) {
@@ -224,7 +236,7 @@ function Empty({ text }) {
 
 function BriefPanel({ brief, updateBrief, updateDeliverable, checked, setChecked, copyText, copied, briefText }) {
   return <div className="brief-editor">
-    <div className="editor-toolbar"><span><PencilLine size={15} /> Editable draft</span><button className="copy-btn" onClick={() => copyText(briefText, "brief")}>{copied === "brief" ? <Check size={15} /> : <Copy size={15} />}{copied === "brief" ? "Copied" : "Copy brief"}</button></div>
+    <div className="editor-toolbar"><span><PencilLine size={15} /> Editable draft</span><div className="toolbar-actions"><button className="copy-btn" onClick={() => copyText(briefText, "brief")}>{copied === "brief" ? <Check size={15} /> : <Copy size={15} />}{copied === "brief" ? "Copied" : "Copy brief"}</button><button className="copy-btn" onClick={() => downloadText(briefText, "briefready-project-brief.txt")}><Download size={15} />Download .txt</button></div></div>
     <label className="field-label">PROJECT TITLE<input value={brief.title} onChange={(e) => updateBrief("title", e.target.value)} /></label>
     <label className="field-label">PROJECT SUMMARY<textarea rows={3} value={brief.summary} onChange={(e) => updateBrief("summary", e.target.value)} /></label>
     <div className="editor-section"><h3>Confirmed scope</h3>{brief.confirmed_scope.length ? brief.confirmed_scope.map((item, i) => <div className="scope-line" key={i}><CheckCircle2 size={16} />{item}</div>) : <p className="muted">No confirmed scope yet. Clarify the request before adding scope.</p>}</div>
