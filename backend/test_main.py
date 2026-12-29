@@ -32,3 +32,28 @@ def test_analyze_reports_missing_api_key(monkeypatch):
 def test_analyze_rejects_missing_request_text():
     response = client.post("/api/analyze", json={})
     assert response.status_code == 422
+
+
+
+def test_source_evidence_validation_accepts_exact_quotes():
+    result = main.AnalysisResult(
+        original_request="Build a website with a contact page.",
+        confirmed=[{"text": "Contact page", "evidence": "contact page"}],
+        brief={"deliverables": [{"item": "Contact page", "source": "contact page"}]},
+    )
+    main.validate_source_evidence(result, result.original_request)
+
+
+def test_source_evidence_validation_rejects_invented_quote():
+    result = main.AnalysisResult(
+        original_request="Build a website.",
+        confirmed=[{"text": "Online store", "evidence": "online store"}],
+        brief={},
+    )
+    try:
+        main.validate_source_evidence(result, result.original_request)
+    except main.HTTPException as exc:
+        assert exc.status_code == 502
+        assert "does not match" in exc.detail
+    else:
+        raise AssertionError("Invented evidence should be rejected")
