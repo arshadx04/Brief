@@ -181,16 +181,20 @@ def analyze(payload: AnalyzeRequest):
 
     result.original_request = request_text
 
-    # Reject unsupported citations instead of displaying invented evidence as source-backed.
-    for group_name in ("confirmed", "unclear"):
-        for item in getattr(result, group_name):
-            if item.evidence not in request_text:
-                raise HTTPException(status_code=502, detail="The AI returned a quotation that does not match the original request. Please retry.")
-    for item in result.vague_terms:
-        if item.evidence not in request_text:
-            raise HTTPException(status_code=502, detail="The AI returned a vague-term quotation that does not match the original request. Please retry.")
-    for item in result.brief.deliverables:
-        if item.source not in request_text:
-            raise HTTPException(status_code=502, detail="A deliverable citation did not match the original request. Please retry.")
-
+    validate_source_evidence(result, request_text)
     return result
+
+
+def validate_source_evidence(result: AnalysisResult, source_text: str) -> None:
+    """Reject AI-generated evidence that cannot be found verbatim in the source."""
+    evidence_quotes = [
+        *(item.evidence for item in result.confirmed),
+        *(item.evidence for item in result.unclear),
+        *(item.evidence for item in result.vague_terms),
+        *(item.source for item in result.brief.deliverables),
+    ]
+    if any(quote not in source_text for quote in evidence_quotes):
+        raise HTTPException(
+            status_code=502,
+            detail="The AI returned a quotation that does not match the original request. Please retry.",
+        )
