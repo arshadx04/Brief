@@ -190,7 +190,7 @@ function App() {
                 <div className="results-top"><div><div className="eyebrow">REQUEST REVIEW</div><h2>{activeTab === "analysis" ? "What the request tells us" : activeTab === "brief" ? "Your editable project brief" : "Questions for the client"}</h2><p>{activeTab === "analysis" ? "Each finding is separated by how clearly the client stated it." : activeTab === "brief" ? "Only confirmed details belong in the agreed scope." : "Resolve the most important unknowns before work begins."}</p></div><button className="outline-btn" onClick={() => { setAnalysis(null); setBrief(null); setError(""); }}>New review</button></div>
 
                 {activeTab === "analysis" && <AnalysisPanel analysis={analysis} counts={counts} copyText={copyText} copied={copied} />}
-                {activeTab === "brief" && <BriefPanel brief={brief} updateBrief={updateBrief} updateDeliverable={updateDeliverable} checked={checked} setChecked={setChecked} copyText={copyText} copied={copied} briefText={briefText} />}
+                {activeTab === "brief" && <BriefPanel brief={brief} updateBrief={updateBrief} updateDeliverable={updateDeliverable} checked={checked} setChecked={setChecked} copyText={copyText} copied={copied} briefText={briefText} downloadText={downloadText} />}
                 {activeTab === "questions" && <QuestionsPanel questions={analysis.questions} copyText={copyText} copied={copied} questionsText={questionsText} />}
               </section>
             </div>
@@ -234,7 +234,7 @@ function Empty({ text }) {
   return <div className="empty-state"><CheckCircle2 size={17} />{text}</div>;
 }
 
-function BriefPanel({ brief, updateBrief, updateDeliverable, checked, setChecked, copyText, copied, briefText }) {
+function BriefPanel({ brief, updateBrief, updateDeliverable, checked, setChecked, copyText, copied, briefText, downloadText }) {
   return <div className="brief-editor">
     <div className="editor-toolbar"><span><PencilLine size={15} /> Editable draft</span><div className="toolbar-actions"><button className="copy-btn" onClick={() => copyText(briefText, "brief")}>{copied === "brief" ? <Check size={15} /> : <Copy size={15} />}{copied === "brief" ? "Copied" : "Copy brief"}</button><button className="copy-btn" onClick={() => downloadText(briefText, "briefready-project-brief.txt")}><Download size={15} />Download .txt</button></div></div>
     <label className="field-label">PROJECT TITLE<input value={brief.title} onChange={(e) => updateBrief("title", e.target.value)} /></label>
